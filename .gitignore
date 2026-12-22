@@ -1,20 +1,20 @@
-# Cisco Packet Tracer auto-backup & file aktivitas pihak ketiga
+# Cisco Packet Tracer backup & activity files
 *.bak
 *.pka
 
-# Dokumen internal / catatan belajar pribadi (jangan masuk repo publik)
+# Private study notes & Office temp files
 *.docx
-*gradebook*
-*Gradebook*
-*checkpoint*
-*Checkpoint*
-
-# File temporary Microsoft Office
 ~$*.docx
 ~$*.xlsx
 ~$*.pptx
 
-# File metadata sistem operasi
+# OS metadata
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Internal evaluation & private records
+*gradebook*
+*Gradebook*
+*checkpoint*
+*Checkpoint*

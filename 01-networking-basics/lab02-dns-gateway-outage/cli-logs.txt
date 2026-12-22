@@ -1,21 +1,36 @@
-# Lab 02 - DNS & Gateway Outage Simulation (lab02-troubleshooting.pkt)
-# Simulator: Cisco Packet Tracer 9.0.1.0858
+# Lab 02 — Raw CLI Logs (Sanitized)
+# File lab   : lab02-troubleshooting.pkt
+# Simulator  : Cisco Packet Tracer 9.0.1.0858 (Windows)
+# Keamanan   : Password disensor (<REDACTED_LAB_PASSWORD>); bebas email & path lokal
 
-================================================================
-1. FAULT INJECTION (LAYER 3) & BEFORE CHECK
-================================================================
-
+================================================================================
+1. BEFORE — Fault Injection L3 (ROUTER-CORE) & Uji Gejala (PC-ADMIN)
+================================================================================
+ROUTER-CORE>en
 ROUTER-CORE>enable
-Password:
+Password: <REDACTED_LAB_PASSWORD>
+ROUTER-CORE#conf t
 ROUTER-CORE#conf terminal
 Enter configuration commands, one per line.  End with CNTL/Z.
+ROUTER-CORE(config)#inter
+ROUTER-CORE(config)#interface gig
 ROUTER-CORE(config)#interface gigabitEthernet 0/1
+ROUTER-CORE(config-if)#shu
 ROUTER-CORE(config-if)#shutdown
+
+ROUTER-CORE(config-if)#
 %LINK-5-CHANGED: Interface GigabitEthernet0/1, changed state to administratively down
 %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to down
+ROUTER-CORE(config-if)#en
 ROUTER-CORE(config-if)#end
+ROUTER-CORE#
 %SYS-5-CONFIG_I: Configured from console by console
 
+ROUTER-CORE con0 is now available
+Press RETURN to get started.
+
+ROUTER-CORE>show ip inter
+ROUTER-CORE>show ip interface brie
 ROUTER-CORE>show ip interface brief
 Interface              IP-Address      OK? Method Status                Protocol
 GigabitEthernet0/0     192.168.10.1    YES manual up                    up
@@ -44,8 +59,8 @@ Ping statistics for 192.168.20.11:
     Packets: Sent = 4, Received = 0, Lost = 4 (100% loss),
 
 C:>nslookup portal.dc.local
-Server: [192.168.20.10]
-Address:  192.168.20.10
+Server:  [192.168.20.10]
+Address: 192.168.20.10
 DNS request timed out.
     timeout was 15000 milli seconds.
 DNS request timed out.
@@ -88,12 +103,10 @@ Tracing route to 192.168.20.11 over a maximum of 30 hops:
  30   0 ms      *         0 ms      192.168.10.1
 Trace complete.
 
-================================================================
-2. PERBAIKAN L3, UJI ISOLASI (FAULT MASKING) & VERIFIKASI AFTER
-================================================================
-
-[BELUM ADA TEKS MENTAH DI ARSIP:
- - ROUTER-CORE: no shutdown Gig0/1 + show ip interface brief (up/up)
- - PC-ADMIN saat DNS Off: ping 192.168.20.10, ping 192.168.20.11, nslookup portal.dc.local
- - PC-ADMIN saat DNS On (After): nslookup portal.dc.local, tracert 192.168.20.11
- Tempel output asli dari lab02-troubleshooting.pkt bila masih tersimpan / dijalankan ulang]
+================================================================================
+2. RECOVERY L3, UJI ISOLASI (DNS OFF) & AFTER (DNS ON)
+================================================================================
+[CATATAN AUDIT: Output terminal verbatim untuk langkah no shutdown + show ip
+ interface brief, uji isolasi (ping .20.10, ping .20.11, nslookup saat DNS Off),
+ dan uji After (nslookup & tracert saat DNS On) tidak tersimpan verbatim di
+ arsip notebook. Pertahankan output asli yang sudah ada di file GitHub kamu.]

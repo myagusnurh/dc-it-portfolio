@@ -1,27 +1,19 @@
-# Track 01 — Networking Basics
+# 01 — Networking Basics
 
-Dokumentasi praktik mandiri untuk jalur **Cisco Networking Academy — Networking Basics** sebagai bukti teknis fundamental jaringan untuk operasional **Data Center IT**.
-
-## Kredensial Terkait
-
-| Item | Keterangan |
-| --- | --- |
-| **Program** | Cisco Networking Academy — Networking Basics (*student level credential*) |
-| **Tanggal Selesai** | 18 Dec 2026 |
-| **Hasil Asesmen** | Gradebook 578/600 (96.33%), Final Exam 98/100 |
-| **Verifikasi** | [Sertifikat NetAcad](https://www.netacad.com/recognitions/verify/2ae46de3-503b-4dac-9280-4cf04cf6ff03) · [Badge Credly](https://www.credly.com/badges/3f1e4818-26b7-45b3-a3d6-56186e32da7c) |
+Dokumentasi praktik mandiri pendukung sertifikasi **Networking Basics** (Cisco Networking Academy, `18 Dec 2026`) — Cert ID `2ae46de3-503b-4dac-9280-4cf04cf6ff03` · Gradebook `96.33%` (578/600), Final Exam `98/100` · [Badge Credly](https://www.credly.com/badges/3f1e4818-26b7-45b3-a3d6-56186e32da7c).
 
 ## Daftar Lab
 
-| Lab | Direktori | File Paket | Fokus Teknis | Status |
-| --- | --- | --- | --- | --- |
-| **Lab 01** | [lab01-segmented-ipv4](./lab01-segmented-ipv4/) | `lab01-build.pkt` | Segmentasi IPv4 (`/26` & `/28`), DHCP, DNS (`A`), HTTP/HTTPS, SSH v2 | Selesai |
-| **Lab 02** | [lab02-dns-gateway-outage](./lab02-dns-gateway-outage/) | `lab02-troubleshooting.pkt` | Simulasi insiden gateway L3 + DNS L7, analisis *fault masking*, pemulihan berurutan | Selesai |
-| **Lab 03** | [lab03-ipv6-dualstack](./lab03-ipv6-dualstack/) | `lab03-ipv6-mini.pkt` | IPv6 *dual-stack*, Link-Local `FE80::1`, SLAAC, DNS `AAAA`, verifikasi neighbor & route | Selesai |
+| Lab | Fokus Teknis | Bukti File | Laporan |
+| :--- | :--- | :--- | :--- |
+| **Lab 01** | Segmentasi IPv4 `/26` (`USER LAN`) & `/28` (`SERVER ZONE`), DHCP, DNS (`A` record), HTTP/HTTPS, SSHv2, audit ARP & MAC table | `lab01-build.pkt`, 2 PNG | [`lab01-segmented-ipv4/README.md`](./lab01-segmented-ipv4/README.md) |
+| **Lab 02** | *Double-fault incident* (`Gig0/1` shutdown L3 + DNS Off L7), isolasi *fault masking*, RCA & pemulihan | `lab02-troubleshooting.pkt`, `cli-logs.txt`, 1 PNG | [`lab02-dns-gateway-outage/README.md`](./lab02-dns-gateway-outage/README.md) |
+| **Lab 03** | IPv6 dual-stack (`2001:db8::/32` RFC 3849), Link-Local `FE80::1`, SLAAC, `AAAA` record, error CLI nyata | `lab03-ipv6-mini.pkt`, `cli-logs.txt`, 2 PNG | [`lab03-ipv6-dualstack/README.md`](./lab03-ipv6-dualstack/README.md) |
 
-## Lingkungan & Catatan Keamanan
+## Catatan Keamanan
 
-* **Simulator:** Cisco Packet Tracer `9.0.1.0858` (Windows).
-* **Keamanan repositori publik:** Password lab disensor (`<REDACTED_LAB_PASSWORD>`), alamat email pribadi dan path direktori lokal tidak ditampilkan, serta seluruh file `.pkt` merupakan topologi buatan sendiri (tanpa `.bak` maupun `.pka`).
+- Seluruh file `.pkt` dibuat dari nol (tanpa `.bak` / `.pka`).
+- Password lab dummy disensor (`<REDACTED_LAB_PASSWORD>`); tanpa email pribadi maupun path folder lokal.
+- Log CLI mentah (`cli-logs.txt`) tersedia di Lab 02 dan Lab 03; untuk Lab 01 belum disertakan.
 
-[← Kembali ke Portofolio Utama](../README.md)
+[← Kembali ke Beranda Portofolio](../README.md)

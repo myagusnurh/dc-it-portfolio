@@ -1,10 +1,14 @@
-# Lab 01 - Segmented IPv4 User & Server Network (lab01-build.pkt)
-# Simulator: Cisco Packet Tracer 9.0.1.0858
-# Catatan: password/secret disensor; tidak ada kredensial plaintext.
+# Lab 01 — Raw CLI Logs (Sanitized)
+# File lab   : lab01-build.pkt
+# Simulator  : Cisco Packet Tracer 9.0.1.0858 (Windows)
+# Keamanan   : Password disensor (<REDACTED_LAB_PASSWORD>); bebas email & path lokal
 
-================================================================
-1. ROUTER-CORE
-================================================================
+================================================================================
+1. ROUTER-CORE — Error Salah Mode & Verifikasi Interface
+================================================================================
+ROUTER-CORE(config)#description LINK-TO-SW-USER
+^
+% Invalid input detected at '^' marker.
 
 ROUTER-CORE#show ip interface brief
 Interface              IP-Address      OK? Method Status                Protocol
@@ -13,174 +17,31 @@ GigabitEthernet0/1     192.168.20.1    YES manual up                    up
 GigabitEthernet0/2     unassigned      YES unset  administratively down down
 Vlan1                  unassigned      YES unset  administratively down down
 
-ROUTER-CORE#show ip route
-Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
-       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
-       N1 - NSSA external type 1, N2 - NSSA external type 2
-       E1 - EIGRP external type 1, E2 - EIGRP external type 2, E - EGP
-       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
-       * - candidate default, U - per-user static route, o - ODR
-       P - periodic downloaded static route
+[CATATAN AUDIT: Output verbatim penuh untuk show running-config, show ip ssh,
+ copy running-config startup-config, serta typo privilage/exot tidak tersimpan
+ di arsip notebook. Tempel langsung dari terminal/file lokal jika tersedia.]
 
-Gateway of last resort is not set
-
-     192.168.10.0/24 is variably subnetted, 2 subnets, 2 masks
-C       192.168.10.0/26 is directly connected, GigabitEthernet0/0
-L       192.168.10.1/32 is directly connected, GigabitEthernet0/0
-     192.168.20.0/24 is variably subnetted, 2 subnets, 2 masks
-C       192.168.20.0/28 is directly connected, GigabitEthernet0/1
-L       192.168.20.1/32 is directly connected, GigabitEthernet0/1
-
-ROUTER-CORE#show ip arp
-Protocol  Address          Age (min)  Hardware Addr   Type   Interface
-Internet  192.168.10.1            -   00D0.BAA7.C701  ARPA   GigabitEthernet0/0
-Internet  192.168.10.10           20  0060.3ECD.BDA4  ARPA   GigabitEthernet0/0
-Internet  192.168.20.1            -   00D0.BAA7.C702  ARPA   GigabitEthernet0/1
-Internet  192.168.20.10           6   0010.110D.6D23  ARPA   GigabitEthernet0/1
-Internet  192.168.20.11           20  0050.0F7A.A0B3  ARPA   GigabitEthernet0/1
-
-[BELUM ADA TEKS MENTAH DI ARSIP: show running-config (sensor hash $1$mERr$... -> <REDACTED_SECRET_HASH>), show ip ssh, dan copy running-config startup-config]
-
-================================================================
-2. SW-USER
-================================================================
-
-SW-USER#show mac address-table
-          Mac Address Table
--------------------------------------------
-Vlan    Mac Address       Type        Ports
-----    -----------       --------    -----
-   1    0060.3ecd.bda4    DYNAMIC     Fa0/2
-   1    00d0.baa7.c701    DYNAMIC     Gig0/1
-   1    00e0.a3a6.895b    DYNAMIC     Fa0/1
-
-SW-USER#show interface status
-Port      Name               Status       Vlan       Duplex  Speed Type
-Fa0/1                        connected    1          a-full  a-100 10/100BaseTX
-Fa0/2                        connected    1          a-full  a-100 10/100BaseTX
-Fa0/3                        connected    1          a-full  a-100 10/100BaseTX
-Fa0/4                        notconnect   1          auto    auto  10/100BaseTX
-Fa0/5                        notconnect   1          auto    auto  10/100BaseTX
-Fa0/6                        notconnect   1          auto    auto  10/100BaseTX
-Fa0/7                        notconnect   1          auto    auto  10/100BaseTX
-Fa0/8                        notconnect   1          auto    auto  10/100BaseTX
-Fa0/9                        notconnect   1          auto    auto  10/100BaseTX
-Fa0/10                       notconnect   1          auto    auto  10/100BaseTX
-Fa0/11                       notconnect   1          auto    auto  10/100BaseTX
-Fa0/12                       notconnect   1          auto    auto  10/100BaseTX
-Fa0/13                       notconnect   1          auto    auto  10/100BaseTX
-Fa0/14                       notconnect   1          auto    auto  10/100BaseTX
-Fa0/15                       notconnect   1          auto    auto  10/100BaseTX
-Fa0/16                       notconnect   1          auto    auto  10/100BaseTX
-Fa0/17                       notconnect   1          auto    auto  10/100BaseTX
-Fa0/18                       notconnect   1          auto    auto  10/100BaseTX
-Fa0/19                       notconnect   1          auto    auto  10/100BaseTX
-Fa0/20                       notconnect   1          auto    auto  10/100BaseTX
-Fa0/21                       notconnect   1          auto    auto  10/100BaseTX
-Fa0/22                       notconnect   1          auto    auto  10/100BaseTX
-Fa0/23                       notconnect   1          auto    auto  10/100BaseTX
-Fa0/24                       notconnect   1          auto    auto  10/100BaseTX
-Gig0/1                       connected    1          a-full  a-100 10/100/1000BaseTX
-Gig0/2                       notconnect   1          auto    auto  10/100/1000BaseTX
-
-================================================================
-3. SW-SERVER
-================================================================
-
-# Catatan error mode CLI nyata (show dijalankan di mode (config)#):
-SW-SERVER(config)#show mac address-table
-                  ^
-% Invalid input detected at '^' marker.
-SW-SERVER(config)#show interface status
-                  ^
-% Invalid input detected at '^' marker.
-
-SW-SERVER#show mac address-table
-          Mac Address Table
--------------------------------------------
-Vlan    Mac Address       Type        Ports
-----    -----------       --------    -----
-   1    0010.110d.6d23    DYNAMIC     Fa0/1
-   1    0050.0f7a.a0b3    DYNAMIC     Fa0/2
-   1    00d0.baa7.c702    DYNAMIC     Gig0/1
-
-[BELUM ADA TEKS MENTAH DI ARSIP: SW-SERVER#show interface status]
-
-================================================================
-4. PC-ADMIN (Command Prompt)
-================================================================
-
-[BELUM ADA TEKS MENTAH DI ARSIP: PC-ADMIN ipconfig /all]
-
-C:>ping 192.168.10.1
-Pinging 192.168.10.1 with 32 bytes of data:
-Reply from 192.168.10.1: bytes=32 time<1ms TTL=255
-Reply from 192.168.10.1: bytes=32 time<1ms TTL=255
-Reply from 192.168.10.1: bytes=32 time=7ms TTL=255
-Reply from 192.168.10.1: bytes=32 time<1ms TTL=255
-Ping statistics for 192.168.10.1:
-    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
-Approximate round trip times in milli-seconds:
-    Minimum = 0ms, Maximum = 7ms, Average = 1ms
-
-C:>ping 192.168.10.2
-Pinging 192.168.10.2 with 32 bytes of data:
-Reply from 192.168.10.2: bytes=32 time<1ms TTL=128
-Reply from 192.168.10.2: bytes=32 time<1ms TTL=128
-Reply from 192.168.10.2: bytes=32 time<1ms TTL=128
-Reply from 192.168.10.2: bytes=32 time<1ms TTL=128
-Ping statistics for 192.168.10.2:
-    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
-Approximate round trip times in milli-seconds:
-    Minimum = 0ms, Maximum = 0ms, Average = 0ms
-
-C:>ping 192.168.20.10
-Pinging 192.168.20.10 with 32 bytes of data:
-Request timed out.
-Reply from 192.168.20.10: bytes=32 time<1ms TTL=127
-Reply from 192.168.20.10: bytes=32 time<1ms TTL=127
-Reply from 192.168.20.10: bytes=32 time<1ms TTL=127
-Ping statistics for 192.168.20.10:
-    Packets: Sent = 4, Received = 3, Lost = 1 (25% loss),
-Approximate round trip times in milli-seconds:
-    Minimum = 0ms, Maximum = 0ms, Average = 0ms
-
-C:>ping 192.168.20.11
-Pinging 192.168.20.11 with 32 bytes of data:
-Request timed out.
-Reply from 192.168.20.11: bytes=32 time<1ms TTL=127
-Reply from 192.168.20.11: bytes=32 time<1ms TTL=127
-Reply from 192.168.20.11: bytes=32 time<1ms TTL=127
-Ping statistics for 192.168.20.11:
-    Packets: Sent = 4, Received = 3, Lost = 1 (25% loss),
-Approximate round trip times in milli-seconds:
-    Minimum = 0ms, Maximum = 0ms, Average = 0ms
-
-C:>arp -a
-Internet Address      Physical Address      Type
-192.168.10.1          00d0.baa7.c701        dynamic
-
-================================================================
-5. PC-USER (Command Prompt & SSH)
-================================================================
-
+================================================================================
+2. PC-USER (192.168.10.11) — Pengujian Awal, DNS, SSH & Web
+================================================================================
 C:>ipconfig
 FastEthernet0 Connection:(default port)
-   Connection-specific DNS Suffix..:
-   Link-local IPv6 Address.........: FE80::201:43FF:FE74:650D
-   IPv6 Address....................: ::
-   IPv4 Address....................: 192.168.10.11
-   Subnet Mask.....................: 255.255.255.192
-   Default Gateway.................: ::
-                                     192.168.10.1
+Connection-specific DNS Suffix..:
+Link-local IPv6 Address.........: FE80::201:43FF:FE74:650D
+IPv6 Address....................: ::
+IPv4 Address....................: 192.168.10.11
+Subnet Mask.....................: 255.255.255.192
+Default Gateway.................: ::
+                                  192.168.10.1
+
 Bluetooth Connection:
-   Connection-specific DNS Suffix..:
-   Link-local IPv6 Address.........: ::
-   IPv6 Address....................: ::
-   IPv4 Address....................: 0.0.0.0
-   Subnet Mask.....................: 0.0.0.0
-   Default Gateway.................: ::
-                                     0.0.0.0
+Connection-specific DNS Suffix..:
+Link-local IPv6 Address.........: ::
+IPv6 Address....................: ::
+IPv4 Address....................: 0.0.0.0
+Subnet Mask.....................: 0.0.0.0
+Default Gateway.................: ::
+                                  0.0.0.0
 
 C:>ping 192.168.10.1
 Pinging 192.168.10.1 with 32 bytes of data:
@@ -222,13 +83,217 @@ Tracing route to 192.168.20.11 over a maximum of 30 hops:
 Trace complete.
 
 C:>nslookup portal.dc.local
-Server: [192.168.20.10]
-Address:  192.168.20.10
+Server:  [192.168.20.10]
+Address: 192.168.20.10
+
 Non-authoritative answer:
-Name:   portal.dc.local
-Address:   192.168.20.11
+Name:    portal.dc.local
+Address: 192.168.20.11
 
 C:>ssh -l admin 192.168.10.1
-Password:
+Password: <REDACTED_LAB_PASSWORD>
+ROUTER-CORE#ex
 ROUTER-CORE#exit
 [Connection to 192.168.10.1 closed by foreign host]
+
+# Web Browser (http://portal.dc.local)
+LAB-DC-WEB-01 OK
+
+================================================================================
+3. PC-ADMIN (192.168.10.10) — Uji Konektivitas & ARP Pelengkap
+================================================================================
+[CATATAN AUDIT: Output verbatim ipconfig /all PC-ADMIN tidak tersimpan di
+ arsip notebook. Tempel langsung dari terminal/file lokal jika tersedia.]
+
+C:>ping 192.168.20.11
+Pinging 192.168.20.11 with 32 bytes of data:
+Request timed out.
+Reply from 192.168.20.11: bytes=32 time<1ms TTL=127
+Reply from 192.168.20.11: bytes=32 time<1ms TTL=127
+Reply from 192.168.20.11: bytes=32 time<1ms TTL=127
+Ping statistics for 192.168.20.11:
+    Packets: Sent = 4, Received = 3, Lost = 1 (25% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
+
+C:>arp -a
+  Internet Address      Physical Address      Type
+  192.168.10.1          00d0.baa7.c701        dynamic
+
+C:>ping 192.168.20.10
+Pinging 192.168.20.10 with 32 bytes of data:
+Request timed out.
+Reply from 192.168.20.10: bytes=32 time<1ms TTL=127
+Reply from 192.168.20.10: bytes=32 time<1ms TTL=127
+Reply from 192.168.20.10: bytes=32 time<1ms TTL=127
+Ping statistics for 192.168.20.10:
+    Packets: Sent = 4, Received = 3, Lost = 1 (25% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
+
+C:>ping 192.168.20.11
+Pinging 192.168.20.11 with 32 bytes of data:
+Reply from 192.168.20.11: bytes=32 time<1ms TTL=127
+Reply from 192.168.20.11: bytes=32 time<1ms TTL=127
+Reply from 192.168.20.11: bytes=32 time<1ms TTL=127
+Reply from 192.168.20.11: bytes=32 time<1ms TTL=127
+Ping statistics for 192.168.20.11:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
+
+C:>ping 192.168.10.1
+Pinging 192.168.10.1 with 32 bytes of data:
+Reply from 192.168.10.1: bytes=32 time<1ms TTL=255
+Reply from 192.168.10.1: bytes=32 time<1ms TTL=255
+Reply from 192.168.10.1: bytes=32 time=7ms TTL=255
+Reply from 192.168.10.1: bytes=32 time<1ms TTL=255
+Ping statistics for 192.168.10.1:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 7ms, Average = 1ms
+
+C:>ping 192.168.10.2
+Pinging 192.168.10.2 with 32 bytes of data:
+Reply from 192.168.10.2: bytes=32 time<1ms TTL=128
+Reply from 192.168.10.2: bytes=32 time<1ms TTL=128
+Reply from 192.168.10.2: bytes=32 time<1ms TTL=128
+Reply from 192.168.10.2: bytes=32 time<1ms TTL=128
+Ping statistics for 192.168.10.2:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
+
+================================================================================
+4. ROUTER-CORE — Routing Table & ARP Cache
+================================================================================
+ROUTER-CORE>en
+Password: <REDACTED_LAB_PASSWORD>
+ROUTER-CORE#show ip route
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
+       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
+       * - candidate default, U - per-user static route, o - ODR
+       P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+      192.168.10.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.168.10.0/26 is directly connected, GigabitEthernet0/0
+L        192.168.10.1/32 is directly connected, GigabitEthernet0/0
+      192.168.20.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.168.20.0/28 is directly connected, GigabitEthernet0/1
+L        192.168.20.1/32 is directly connected, GigabitEthernet0/1
+
+ROUTER-CORE#show ip arp
+Protocol  Address          Age (min)  Hardware Addr   Type   Interface
+Internet  192.168.10.1            -   00D0.BAA7.C701  ARPA   GigabitEthernet0/0
+Internet  192.168.10.10           1   0060.3ECD.BDA4  ARPA   GigabitEthernet0/0
+Internet  192.168.20.1            -   00D0.BAA7.C702  ARPA   GigabitEthernet0/1
+Internet  192.168.20.11           1   0050.0F7A.A0B3  ARPA   GigabitEthernet0/1
+
+================================================================================
+5. SW-SERVER — Salah Mode, MAC Address Table & Interface Status
+================================================================================
+Switch>en
+Switch#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+Switch(config)#hostname SW-SERVER
+SW-SERVER(config)#show mac address-table
+                  ^
+% Invalid input detected at '^' marker.
+SW-SERVER(config)#show interface status
+                  ^
+% Invalid input detected at '^' marker.
+SW-SERVER(config)#end
+SW-SERVER#
+%SYS-5-CONFIG_I: Configured from console by console
+
+SW-SERVER#show mac address-table
+          Mac Address Table
+-------------------------------------------
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+   1    00d0.baa7.c702    DYNAMIC     Gig0/1
+
+SW-SERVER#show interface status
+Port      Name               Status       Vlan       Duplex  Speed Type
+Fa0/1                        connected    1          a-full  a-100 10/100BaseTX
+Fa0/2                        connected    1          a-full  a-100 10/100BaseTX
+Fa0/3                        notconnect   1          auto    auto  10/100BaseTX
+Fa0/4                        notconnect   1          auto    auto  10/100BaseTX
+Fa0/5                        notconnect   1          auto    auto  10/100BaseTX
+Fa0/6                        notconnect   1          auto    auto  10/100BaseTX
+Fa0/7                        notconnect   1          auto    auto  10/100BaseTX
+Fa0/8                        notconnect   1          auto    auto  10/100BaseTX
+Fa0/9                        notconnect   1          auto    auto  10/100BaseTX
+Fa0/10                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/11                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/12                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/13                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/14                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/15                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/16                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/17                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/18                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/19                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/20                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/21                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/22                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/23                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/24                       notconnect   1          auto    auto  10/100BaseTX
+Gig0/1                       connected    1          a-full  a-100 10/100/1000BaseTX
+Gig0/2                       notconnect   1          auto    auto  10/100/1000BaseTX
+
+# Setelah ping 192.168.20.10 & 192.168.20.11 dari PC-ADMIN:
+SW-SERVER#show mac address-table
+          Mac Address Table
+-------------------------------------------
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+   1    0010.110d.6d23    DYNAMIC     Fa0/1
+   1    0050.0f7a.a0b3    DYNAMIC     Fa0/2
+   1    00d0.baa7.c702    DYNAMIC     Gig0/1
+
+================================================================================
+6. SW-USER — MAC Address Table & Interface Status
+================================================================================
+SW-USER#show mac address-table
+          Mac Address Table
+-------------------------------------------
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+   1    0060.3ecd.bda4    DYNAMIC     Fa0/2
+   1    00d0.baa7.c701    DYNAMIC     Gig0/1
+   1    00e0.a3a6.895b    DYNAMIC     Fa0/1
+
+SW-USER#show interface status
+Port      Name               Status       Vlan       Duplex  Speed Type
+Fa0/1                        connected    1          a-full  a-100 10/100BaseTX
+Fa0/2                        connected    1          a-full  a-100 10/100BaseTX
+Fa0/3                        connected    1          a-full  a-100 10/100BaseTX
+Fa0/4                        notconnect   1          auto    auto  10/100BaseTX
+Fa0/5                        notconnect   1          auto    auto  10/100BaseTX
+Fa0/6                        notconnect   1          auto    auto  10/100BaseTX
+Fa0/7                        notconnect   1          auto    auto  10/100BaseTX
+Fa0/8                        notconnect   1          auto    auto  10/100BaseTX
+Fa0/9                        notconnect   1          auto    auto  10/100BaseTX
+Fa0/10                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/11                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/12                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/13                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/14                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/15                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/16                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/17                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/18                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/19                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/20                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/21                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/22                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/23                       notconnect   1          auto    auto  10/100BaseTX
+Fa0/24                       notconnect   1          auto    auto  10/100BaseTX
+Gig0/1                       connected    1          a-full  a-100 10/100/1000BaseTX
+Gig0/2                       notconnect   1          auto    auto  10/100/1000BaseTX

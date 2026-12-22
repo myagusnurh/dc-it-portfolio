@@ -1,67 +1,47 @@
-# Lab 02 — Incident Report: Gateway L3 & DNS L7 Outage
+# Lab 2 — Incident Report: DNS & Gateway Outage Simulation
 
-* **Track:** `01-networking-basics` (Cisco NetAcad — Networking Basics)
-* **File Topologi:** `lab02-troubleshooting.pkt` (salinan terpisah dari `lab01-build.pkt`)
-* **Simulator:** Cisco Packet Tracer `9.0.1.0858`
-* **Status:** Teratasi & terverifikasi
+- **File Lab:** `lab02-troubleshooting.pkt` (salinan terpisah dari `lab01-build.pkt`)
+- **Log CLI mentah:** [`cli-logs.txt`](./cli-logs.txt)
+- **Ringkasan Insiden:** Simulasi gangguan ganda (*double-fault*) yang melibatkan **Layer 3** (gateway server zone mati) dan **Layer 7** (layanan DNS mati) untuk mempraktikkan *troubleshooting* berlapis dan mengenali efek *fault masking*.
 
-## Ringkasan Insiden
+## Skenario Gangguan (Fault Injection)
 
-| Field | Detail |
-| --- | --- |
-| **Kode Kasus** | `LAB02-OUTAGE-L3-L7` |
-| **Gejala Awal** | Klien di `USER LAN` dapat menjangkau default gateway lokal (`192.168.10.1`), tetapi gagal mengakses `SERVER ZONE` (`192.168.20.0/28`) baik melalui IP maupun domain `portal.dc.local`. |
-| **Dampak** | Seluruh akses web internal (`http://portal.dc.local`) dan resolusi nama DNS dari sisi pengguna terputus. |
-| **Akar Masalah (*Root Cause*)** | Dua gangguan bersamaan (simulasi *fault masking*): (1) `ROUTER-CORE GigabitEthernet0/1` dalam kondisi `shutdown` (`administratively down / down`); (2) `DNS Service` pada `DNS-SRV` dimatikan (`Off`). |
-| **Status Akhir** | Teratasi |
+1. **Gangguan 1 (Layer 3):** `ROUTER-CORE` `GigabitEthernet0/1` dimatikan secara administratif (`shutdown` → `administratively down / down`).
+2. **Gangguan 2 (Layer 7):** `DNS-SRV` → `Services` → `DNS` diubah dari `On` ke `Off` (*A Record* `portal.dc.local` tetap dipertahankan).
 
-## Kronologi Diagnosa (Layer Bawah → Atas)
+## Kronologi Diagnosa & Pemulihan
 
-### 1. Kondisi *Before* (Kedua Gangguan Aktif)
+### 1. Kondisi *Before* (Gejala Awal dari `PC-ADMIN`)
 
-| Uji / Perintah | Sumber | Hasil Tercatat | Interpretasi |
-| --- | --- | --- | --- |
-| `show ip interface brief` | `ROUTER-CORE` | `Gig0/0` `up/up`; `Gig0/1` `192.168.20.1` `administratively down/down` | Interface ke `SERVER ZONE` mati secara administratif. |
-| `ping 192.168.10.1` | `PC-ADMIN` | 4/4 (0% loss, `TTL=255`, avg `0ms`) | Layer 1–2 `USER LAN` dan gateway lokal normal. |
-| `ping 192.168.20.11` | `PC-ADMIN` | 4/4 `Reply from 192.168.10.1: Destination host unreachable.` (100% loss) | Paket berhenti di router karena exit interface ke `.20.0/28` nonaktif. |
-| `tracert 192.168.20.11` | `PC-ADMIN` | Hop 1 tertahan di `192.168.10.1` (kemudian berulang `.10.1` / `*` hingga hop 30) | Perilaku Packet Tracer saat router mengirim ICMP *unreachable*, **bukan** *routing loop*. |
-| `nslookup portal.dc.local` | `PC-ADMIN` | `timeout was 15000 milli seconds` (3×), `Request to 192.168.20.10 timed-out` | Belum bisa dipastikan hanya masalah routing atau juga DNS (*fault masking*). |
+| Layer | Perintah Uji | Hasil Aktual | Interpretasi |
+| :--- | :--- | :--- | :--- |
+| L1–L2 (Lokal) | `ping 192.168.10.1` | `4/4 Reply` (0% loss, `TTL=255`) | Kabel, `SW-USER`, DHCP, dan `Gig0/0` normal. |
+| L1–L3 (Gateway Server) | `ping 192.168.20.11` | `4/4` `Reply from 192.168.10.1: Destination host unreachable.` (100% loss) | Router tidak dapat meneruskan paket ke subnet `192.168.20.0/28`. |
+| L3 (Routing Path) | `tracert 192.168.20.11` | Tertahan di `192.168.10.1` *(output Packet Tracer mengulang `.10.1` / `*` akibat ICMP unreachable, bukan routing loop)* | Jalur putus di `ROUTER-CORE Gig0/1`. |
+| L7 (DNS) | `nslookup portal.dc.local` | `DNS request timed out` (`15000 ms` × 3) | **Belum terisolasi** (*masked* oleh gangguan L3 ke `.20.10`). |
 
-### 2. Perbaikan Layer 3 & Uji Isolasi (*Fault Masking*)
+### 2. Perbaikan L3 & Uji Isolasi (*Fault Masking*)
 
-```text
-ROUTER-CORE# configure terminal
-ROUTER-CORE(config)# interface gigabitEthernet 0/1
-ROUTER-CORE(config-if)# no shutdown
-ROUTER-CORE(config-if)# end
-```
+- **Aksi:** Mengaktifkan kembali `GigabitEthernet0/1` (`no shutdown`) → status kembali `up / up`.
+- **Verifikasi saat DNS masih `Off`:**
+  - `ping 192.168.20.10` dan `ping 192.168.20.11` → **`4/4 Reply` (`TTL=127`)**.
+  - `nslookup portal.dc.local` → **tetap `timed-out`**.
+- **Temuan teknis:** Uji isolasi membuktikan ada gangguan kedua yang sebelumnya tertutup (*masked*) oleh putusnya interface router.
 
-Status `Gig0/1` kembali `up / up`, tetapi `DNS Service` **sengaja masih dibiarkan `Off`** untuk membuktikan gangguan kedua:
+### 3. Perbaikan L7 & Verifikasi *After*
 
-* `ping 192.168.20.10` (`PC-ADMIN`): **4/4 Reply** (0% loss, `TTL=127`).
-* `ping 192.168.20.11` (`PC-ADMIN`): **4/4 Reply** (0% loss, `TTL=127`).
-* `nslookup portal.dc.local` (`PC-ADMIN`): tetap **`timed-out` (`15000 milli seconds` × 3)**.
+- **Aksi:** Mengubah `DNS Service` di `DNS-SRV` kembali ke **`On`**.
+- **Hasil akhir (`PC-ADMIN`):**
+  - `nslookup portal.dc.local` → terjawab `192.168.20.11`.
+  - `tracert 192.168.20.11` → 2 *hop* (`Trace complete`).
+  - Web Browser `http://portal.dc.local` → **`LAB-DC-WEB-01 OK`**.
+- **Topologi pulih:** 7 jalur / 14 indikator segitiga hijau aktif.
 
-Kesimpulan isolasi: konektivitas IP (Layer 1–3) telah pulih, sehingga kegagalan `nslookup` terisolasi murni di Layer 7 (`DNS-SRV`).
+![Topologi Lab 2 Pulih](./images/topology-recovered.png)
 
-### 3. Perbaikan Layer 7 & Verifikasi *After*
+## Catatan Operasional (Lesson Learned)
 
-* `DNS-SRV` → `Services` → `DNS` → mengubah `DNS Service` dari `Off` ke **`On`** (record `portal.dc.local` → `192.168.20.11` tetap utuh).
-* `nslookup portal.dc.local` (`PC-ADMIN`): server `192.168.20.10` mengembalikan `192.168.20.11`.
-* `tracert 192.168.20.11` (`PC-ADMIN`): hop 1 `192.168.10.1` → hop 2 `192.168.20.11` (`Trace complete.`).
-* Browser `http://portal.dc.local` (`PC-ADMIN`): menampilkan **`LAB-DC-WEB-01 OK`**.
-
-![Topologi Lab 02 Setelah Pemulihan](images/topology-recovered.png)
-
-## Catatan Kendala CLI & Operasional
-
-* **Mode prompt:** Mengetik `inter` / `interface gigabitEthernet 0/1` di prompt `ROUTER-CORE#` (Privileged EXEC) memicu `Translating "inter"...` (dihentikan dengan `Ctrl+Shift+6`) dan `% Invalid input`. Masuk ke `conf t` (`ROUTER-CORE(config)#`) terlebih dahulu sebelum perintah `interface`.
-* **Penyimpanan konfigurasi:** Log akhir perbaikan Lab 2 tidak mencatat ulang eksekusi `copy running-config startup-config` (startup-config salinan Lab 1 sebelumnya sudah menyimpan `Gig0/1` aktif). Di perangkat produksi, selalu jalankan simpan konfigurasi ke NVRAM setelah verifikasi pasca-perbaikan.
-
-## Langkah Pencegahan
-
-* Lakukan verifikasi berlapis dari bawah ke atas (L1/L2 → L3 → L7) agar gangguan di Layer 3 tidak menutupi kerusakan di Layer 7 (*fault masking*).
-* Konfigurasikan `no ip domain-lookup` pada router lab/produksi sesuai standar agar salah ketik perintah di mode `#` tidak menahan terminal untuk pencarian DNS.
-* Terapkan perubahan konfigurasi dan verifikasi *before/after* pada dokumen perubahan (*change log*).
+- Jangan langsung menyimpulkan layanan aplikasi (`DNS`) sehat atau rusak sebelum konektivitas L3 ke alamat server dipastikan pulih (*layer-by-layer isolation*).
+- Salah ketik mode CLI tercatat selama simulasi: `inter` / `interface` sempat diketik di *Privileged EXEC* (`#`), memicu `Translating "inter"...` dan `% Invalid input` — perintah konfigurasi interface harus masuk melalui `configure terminal` (`(config)#`).
 
 [← Kembali ke Track 01](../README.md)

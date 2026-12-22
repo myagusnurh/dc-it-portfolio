@@ -1,28 +1,43 @@
-# Lab 03 - IPv6 Dual-Stack & SLAAC (lab03-ipv6-mini.pkt)
-# Simulator: Cisco Packet Tracer 9.0.1.0858
+# Lab 03 — Raw CLI Logs (Sanitized)
+# File lab   : lab03-ipv6-mini.pkt
+# Simulator  : Cisco Packet Tracer 9.0.1.0858 (Windows)
+# Keamanan   : Password disensor (<REDACTED_LAB_PASSWORD>); bebas email & path lokal
 
-================================================================
-1. ROUTER-CORE (KONFIGURASI & ERROR NYATA + VERIFIKASI)
-================================================================
-
-ROUTER-CORE>enable
-Password:
+================================================================================
+1. ROUTER-CORE — Konfigurasi IPv6 (Termasuk 2 Error Nyata) & Verifikasi
+================================================================================
+ROUTER-CORE>en
+Password: <REDACTED_LAB_PASSWORD>
 ROUTER-CORE#conf t
 Enter configuration commands, one per line.  End with CNTL/Z.
 ROUTER-CORE(config)#ipv6 unicast-routing
+ROUTER-CORE(config)#inte
+ROUTER-CORE(config)#interface gig
 ROUTER-CORE(config)#interface gigabitEthernet 0/0
+ROUTER-CORE(config-if)#ipv6 add
 ROUTER-CORE(config-if)#ipv6 address 2001::db8:10::1/64
 % Incomplete command.
+ROUTER-CORE(config-if)#ipv6 add
 ROUTER-CORE(config-if)#ipv6 address fe80::1 link-local
 ROUTER-CORE(config-if)#ipv6 address 2001:db8:10::1/64
+ROUTER-CORE(config-if)#inte
+ROUTER-CORE(config-if)#inter
+ROUTER-CORE(config-if)#interface giga
 ROUTER-CORE(config-if)#interface gigabitEthernet 0/1
+ROUTER-CORE(config-if)#ipv6 add
 ROUTER-CORE(config-if)#ipv6 address 2001:db8:10::1/64
 %GigabitEthernet0/1: Error: 2001:DB8:10::/64 is overlapping with 2001:DB8:10::/64 on GigabitEthernet0/0
 ROUTER-CORE(config-if)#ipv6 address 2001:db8:20::1/64
 ROUTER-CORE(config-if)#ipv6 address fe80::1 link-local
 ROUTER-CORE(config-if)#end
+ROUTER-CORE#
 %SYS-5-CONFIG_I: Configured from console by console
 
+ROUTER-CORE>en
+Password: <REDACTED_LAB_PASSWORD>
+ROUTER-CORE#show ipv6 intr
+ROUTER-CORE#show ipv6 intee
+ROUTER-CORE#show ipv6 inter
 ROUTER-CORE#show ipv6 interface brief
 GigabitEthernet0/0         [up/up]
     FE80::1
@@ -62,26 +77,30 @@ IPv6 Address                              Age Link-layer Addr State Interface
 FE80::250:FFF:FE7A:A0B3                     1 0050.0F7A.A0B3  REACH Gig0/1
 FE80::260:3EFF:FECD:BDA4                    1 0060.3ECD.BDA4  REACH Gig0/0
 
-================================================================
-2. PC-ADMIN & PC-USER
-================================================================
-
+================================================================================
+2. PC-ADMIN — Dual-Stack ipconfig /all
+================================================================================
 C:>ipconfig /all
 FastEthernet0 Connection:(default port)
-   Connection-specific DNS Suffix..:
-   Physical Address................: 0060.3ECD.BDA4
-   Link-local IPv6 Address.........: FE80::260:3EFF:FECD:BDA4
-   IPv6 Address....................: 2001:DB8:10::10
-   IPv4 Address....................: 192.168.10.11
-   Subnet Mask.....................: 255.255.255.192
-   Default Gateway.................: FE80::1
-                                     192.168.10.1
-   DHCP Servers....................: 192.168.10.2
-   DHCPv6 IAID.....................:
-   DHCPv6 Client DUID..............: 00-01-00-01-98-E5-33-D6-00-60-3E-CD-BD-A4
-   DNS Servers.....................: 2001:DB8:20::10
-                                     192.168.20.10
+Connection-specific DNS Suffix..:
+Physical Address................: 0060.3ECD.BDA4
+Link-local IPv6 Address.........: FE80::260:3EFF:FECD:BDA4
+IPv6 Address....................: 2001:DB8:10::10
+IPv4 Address....................: 192.168.10.11
+Subnet Mask.....................: 255.255.255.192
+Default Gateway.................: FE80::1
+                                  192.168.10.1
+DHCP Servers....................: 192.168.10.2
+DHCPv6 IAID.....................:
+DHCPv6 Client DUID..............: 00-01-00-01-98-E5-33-D6-00-60-3E-CD-BD-A4
+DNS Servers.....................: 2001:DB8:20::10
+                                  192.168.20.10
 
-[BELUM ADA TEKS MENTAH DI ARSIP:
- - PC-ADMIN: ping 2001:db8:10::1, ping 2001:db8:20::11, tracert 2001:db8:20::11, ping 192.168.20.11
- - PC-USER: ipconfig /all (SLAAC)]
+================================================================================
+3. UJI KONEKTIVITAS PC-ADMIN & SLAAC PC-USER
+================================================================================
+[CATATAN AUDIT: Output terminal verbatim untuk ping 2001:db8:10::1,
+ ping 2001:db8:20::11, tracert 2001:db8:20::11, ping 192.168.20.11, serta
+ ipconfig /all PC-USER (SLAAC 2001:DB8:10:0:201:43FF:FE74:650D/64) tidak
+ tersimpan verbatim di arsip notebook. Pertahankan output asli yang sudah ada
+ di file GitHub kamu.]

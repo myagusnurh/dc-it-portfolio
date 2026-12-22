@@ -1,0 +1,87 @@
+# Lab 03 - IPv6 Dual-Stack & SLAAC (lab03-ipv6-mini.pkt)
+# Simulator: Cisco Packet Tracer 9.0.1.0858
+
+================================================================
+1. ROUTER-CORE (KONFIGURASI & ERROR NYATA + VERIFIKASI)
+================================================================
+
+ROUTER-CORE>enable
+Password:
+ROUTER-CORE#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+ROUTER-CORE(config)#ipv6 unicast-routing
+ROUTER-CORE(config)#interface gigabitEthernet 0/0
+ROUTER-CORE(config-if)#ipv6 address 2001::db8:10::1/64
+% Incomplete command.
+ROUTER-CORE(config-if)#ipv6 address fe80::1 link-local
+ROUTER-CORE(config-if)#ipv6 address 2001:db8:10::1/64
+ROUTER-CORE(config-if)#interface gigabitEthernet 0/1
+ROUTER-CORE(config-if)#ipv6 address 2001:db8:10::1/64
+%GigabitEthernet0/1: Error: 2001:DB8:10::/64 is overlapping with 2001:DB8:10::/64 on GigabitEthernet0/0
+ROUTER-CORE(config-if)#ipv6 address 2001:db8:20::1/64
+ROUTER-CORE(config-if)#ipv6 address fe80::1 link-local
+ROUTER-CORE(config-if)#end
+%SYS-5-CONFIG_I: Configured from console by console
+
+ROUTER-CORE#show ipv6 interface brief
+GigabitEthernet0/0         [up/up]
+    FE80::1
+    2001:DB8:10::1
+GigabitEthernet0/1         [up/up]
+    FE80::1
+    2001:DB8:20::1
+GigabitEthernet0/2         [administratively down/down]
+    unassigned
+Vlan1                      [administratively down/down]
+    unassigned
+
+ROUTER-CORE#show ipv6 route
+IPv6 Routing Table - 5 entries
+Codes: C - Connected, L - Local, S - Static, R - RIP, B - BGP
+       U - Per-user Static route, M - MIPv6
+       I1 - ISIS L1, I2 - ISIS L2, IA - ISIS interarea, IS - ISIS summary
+       ND - ND Default, NDp - ND Prefix, DCE - Destination, NDr - Redirect
+       O - OSPF intra, OI - OSPF inter, OE1 - OSPF ext 1, OE2 - OSPF ext 2
+       ON1 - OSPF NSSA ext 1, ON2 - OSPF NSSA ext 2
+       D - EIGRP, EX - EIGRP external
+C   2001:DB8:10::/64 [0/0]
+     via GigabitEthernet0/0, directly connected
+L   2001:DB8:10::1/128 [0/0]
+     via GigabitEthernet0/0, receive
+C   2001:DB8:20::/64 [0/0]
+     via GigabitEthernet0/1, directly connected
+L   2001:DB8:20::1/128 [0/0]
+     via GigabitEthernet0/1, receive
+L   FF00::/8 [0/0]
+     via Null0, receive
+
+ROUTER-CORE#show ipv6 neighbors
+IPv6 Address                              Age Link-layer Addr State Interface
+2001:DB8:10::10                             1 0060.3ECD.BDA4  REACH Gig0/0
+2001:DB8:20::11                             1 0050.0F7A.A0B3  REACH Gig0/1
+FE80::250:FFF:FE7A:A0B3                     1 0050.0F7A.A0B3  REACH Gig0/1
+FE80::260:3EFF:FECD:BDA4                    1 0060.3ECD.BDA4  REACH Gig0/0
+
+================================================================
+2. PC-ADMIN & PC-USER
+================================================================
+
+C:>ipconfig /all
+FastEthernet0 Connection:(default port)
+   Connection-specific DNS Suffix..:
+   Physical Address................: 0060.3ECD.BDA4
+   Link-local IPv6 Address.........: FE80::260:3EFF:FECD:BDA4
+   IPv6 Address....................: 2001:DB8:10::10
+   IPv4 Address....................: 192.168.10.11
+   Subnet Mask.....................: 255.255.255.192
+   Default Gateway.................: FE80::1
+                                     192.168.10.1
+   DHCP Servers....................: 192.168.10.2
+   DHCPv6 IAID.....................:
+   DHCPv6 Client DUID..............: 00-01-00-01-98-E5-33-D6-00-60-3E-CD-BD-A4
+   DNS Servers.....................: 2001:DB8:20::10
+                                     192.168.20.10
+
+[BELUM ADA TEKS MENTAH DI ARSIP:
+ - PC-ADMIN: ping 2001:db8:10::1, ping 2001:db8:20::11, tracert 2001:db8:20::11, ping 192.168.20.11
+ - PC-USER: ipconfig /all (SLAAC)]

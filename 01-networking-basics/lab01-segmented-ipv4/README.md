@@ -1,9 +1,10 @@
-# Lab 1 — Segmented User–Server Network (IPv4)
+# Lab 01 — Segmented User–Server Network (IPv4)
 
-- **Track:** `01-networking-basics` (Cisco NetAcad — Networking Basics)
-- **File Lab:** `lab01-build.pkt` (Cisco Packet Tracer `9.0.1.0858`)
-- **Status:** Selesai & terverifikasi
-- **Tujuan:** Membangun jaringan dua segmen terpisah antara `USER LAN` dan `SERVER ZONE` dengan *inter-subnet routing* di `ROUTER-CORE`, layanan DHCP/DNS/HTTP internal, serta manajemen jarak jauh aman melalui **SSH v2**.
+* **Track:** `01-networking-basics` (Cisco NetAcad — Networking Basics)
+* **File Lab:** `lab01-build.pkt` (Cisco Packet Tracer `9.0.1.0858`)
+* **Log CLI Mentah:** [`cli-logs.txt`](./cli-logs.txt)
+* **Status:** Selesai & terverifikasi
+* **Tujuan:** Membangun jaringan dua segmen terpisah antara `USER LAN` dan `SERVER ZONE` dengan *inter-subnet routing* di `ROUTER-CORE` (semua port switch pada VLAN 1 default), layanan DHCP/DNS/HTTP internal, serta manajemen jarak jauh aman melalui **SSH v2**.
 
 ## Topologi Logis
 
@@ -35,46 +36,48 @@ flowchart LR
 
 ![Topologi Lab 01](./images/topology.png)
 
-*(Catatan visual: pada tangkapan layar Packet Tracer, label port `Fa0` sedikit menutupi nama `DNS-SRV`. Pemetaan lengkap port dan alamat dirujuk pada diagram Mermaid dan tabel di bawah.)*
+*(Catatan visual: pada tangkapan layar Packet Tracer, label port `Fa0` sedikit menutupi nama `DNS-SRV`. Pemetaan lengkap port dan alamat dirujuk pada diagram Mermaid serta tabel di bawah.)*
 
 ## Rencana Pengalamatan
 
 | Perangkat | Interface | Alamat IPv4 / Mask | Default Gateway | Peran / Konfigurasi Inti |
 | :--- | :--- | :--- | :--- | :--- |
-| `ROUTER-CORE` | `GigabitEthernet0/0` | `192.168.10.1/26` (`255.255.255.192`) | — | Gateway `USER LAN` (`up / up`) |
-| `ROUTER-CORE` | `GigabitEthernet0/1` | `192.168.20.1/28` (`255.255.255.240`) | — | Gateway `SERVER ZONE` (`up / up`) |
-| `DHCP-SRV` | `FastEthernet0` | `192.168.10.2/26` (Static) | `192.168.10.1` | Layanan DHCP aktif (pool `/26`, maks `41` user, DNS `.20.10`) |
-| `PC-ADMIN` | `FastEthernet0` | `192.168.10.10/26` (DHCP) | `192.168.10.1` | MAC `0060.3ECD.BDA4`, klien uji CLI & SSH |
-| `PC-USER` | `FastEthernet0` | `192.168.10.11/26` (DHCP) | `192.168.10.1` | Klien uji web browser |
+| `ROUTER-CORE` | `GigabitEthernet0/0` | `192.168.10.1/26` (`255.255.255.192`) | — | Gateway `USER LAN` (`up / up`, MAC `00D0.BAA7.C701`) |
+| `ROUTER-CORE` | `GigabitEthernet0/1` | `192.168.20.1/28` (`255.255.255.240`) | — | Gateway `SERVER ZONE` (`up / up`, MAC `00D0.BAA7.C702`) |
+| `DHCP-SRV` | `FastEthernet0` | `192.168.10.2/26` (Static) | `192.168.10.1` | DHCP aktif (`serverPool`: start `.10.10`, maks `41` user, rentang `.10.10–.10.50`, DNS `.20.10`) |
+| `PC-ADMIN` | `FastEthernet0` | `192.168.10.10/26` (DHCP) | `192.168.10.1` | MAC `0060.3ECD.BDA4`, klien uji konektivitas & ARP |
+| `PC-USER` | `FastEthernet0` | `192.168.10.11/26` (DHCP) | `192.168.10.1` | Link-Local `FE80::201:43FF:FE74:650D`, klien uji CLI/SSH awal & web browser |
 | `DNS-SRV` | `FastEthernet0` | `192.168.20.10/28` (Static) | `192.168.20.1` | `DNS Service: On`, `A Record`: `portal.dc.local` → `192.168.20.11` |
-| `WEB-SRV` | `FastEthernet0` | `192.168.20.11/28` (Static) | `192.168.20.1` | HTTP `index.html`: `<h1>LAB-DC-WEB-01 OK</h1>` |
+| `WEB-SRV` | `FastEthernet0` | `192.168.20.11/28` (Static) | `192.168.20.1` | HTTP aktif (`index.html`: `<h1>LAB-DC-WEB-01 OK</h1>`) |
 
 ## Ringkasan Konfigurasi Inti
 
-- **`ROUTER-CORE`:** IP gateway diatur pada `Gig0/0` dan `Gig0/1` (`no shutdown`); `Gig0/2` dan `Vlan1` tetap `administratively down / down`.
-- **Akses SSH v2:** `ip domain-name dc.local`, `username admin privilege 15 secret <REDACTED_LAB_PASSWORD>`, `crypto key generate rsa` (modulus `1024`), `ip ssh version 2` (log konsol menampilkan `SSH 1.99 has been enabled`), serta `line vty 0 4` diatur ke `transport input ssh` dan `login local` (Telnet diblokir).
-- **Penyimpanan Konfigurasi:** `copy running-config startup-config` (`[OK]`).
-- **Server (`Server-PT`):** layanan DHCP, DNS, dan HTTP diatur melalui tab `Services`.
+* **`ROUTER-CORE`:** Interface `Gig0/0` (`LINK-TO-SW-USER`) dan `Gig0/1` (`LINK-TO-SW-SERVER`) aktif (`up / up`); `Gig0/2` dan `Vlan1` tetap `administratively down / down`.
+* **Akses SSH v2:** `ip domain-name dc.local`, `enable secret`, `username admin privilege 15 secret <REDACTED_LAB_PASSWORD>`, `crypto key generate rsa` (modulus `1024` bit untuk lab), `ip ssh version 2` (verifikasi `show ip ssh`: `SSH Enabled - version 2.0`, timeout `120 secs`, retries `3`), serta `line vty 0 4` diatur ke `login local` dan `transport input ssh` (Telnet diblokir).
+* **Penyimpanan Konfigurasi:** `copy running-config startup-config` (`[OK]`).
+* **Server (`Server-PT`):** Layanan DHCP, DNS, dan HTTP diaktifkan pada tab `Services`.
 
 ## Ringkasan Verifikasi
 
 | Pemeriksaan | Sumber Uji | Hasil Tercatat |
 | :--- | :--- | :--- |
-| `ipconfig /all` & DHCP | `PC-ADMIN` / `PC-USER` | `PC-ADMIN` menerima `192.168.10.10/26` (GW `.10.1`, DHCP `.10.2`, DNS `.20.10`); `PC-USER` menerima `192.168.10.11/26` (GW `.10.1`) |
-| `ping` lintas segmen | `PC-ADMIN` | Berhasil ke GW `.10.1` (`TTL=255`), `DHCP-SRV` `.10.2` (`TTL=128`), `DNS-SRV` `.20.10`, dan `WEB-SRV` `.20.11` (`TTL=127`; pada salah satu uji `ping 192.168.20.11`, paket 1 RTO akibat ARP awal lalu paket 2–4 Reply, `25% loss`) |
-| `tracert 192.168.20.11` | `PC-ADMIN` | Selesai dalam 2 *hop* |
-| `nslookup portal.dc.local` | `PC-ADMIN` | Terjawab `192.168.20.11` |
-| `ssh -l admin 192.168.10.1` | `PC-ADMIN` | Login berhasil ke `ROUTER-CORE#` |
+| `ipconfig` / DHCP | `PC-USER` & `PC-ADMIN` | `PC-USER` mendapat `192.168.10.11/26` (GW `.10.1`); `PC-ADMIN` mendapat `192.168.10.10/26` (GW `.10.1`, DHCP `.10.2`, DNS `.20.10`) |
+| `ping` tahap awal | `PC-USER` | `.10.1` 4/4 (`TTL=255`, avg `2ms`), `.20.10` 4/4 (`TTL=127`, avg `0ms`), `.20.11` 4/4 (`TTL=127`, avg `0ms`) |
+| `tracert 192.168.20.11` | `PC-USER` | 2 *hop* (`192.168.10.1` → `192.168.20.11`, `Trace complete.`) |
+| `nslookup portal.dc.local` | `PC-USER` | Server `192.168.20.10`, terjawab `192.168.20.11` |
+| `ssh -l admin 192.168.10.1` | `PC-USER` | Login berhasil ke `ROUTER-CORE#` lalu keluar (`exit`) |
+| `ping` & `arp -a` pelengkap | `PC-ADMIN` | `ping .20.11` (uji 1: paket 1 RTO akibat ARP awal, `25% loss`, `TTL=127`; uji ulang: 4/4 `0% loss`), `ping .20.10` (paket 1 RTO, `25% loss`, `TTL=127`), `ping .10.1` 4/4 (`TTL=255`, avg `1ms`), `ping .10.2` 4/4 (`TTL=128`, avg `0ms`), `arp -a` mencatat `.10.1 → 00d0.baa7.c701` |
 | `show ip route` | `ROUTER-CORE` | `C 192.168.10.0/26` & `L 192.168.10.1/32` (`Gig0/0`); `C 192.168.20.0/28` & `L 192.168.20.1/32` (`Gig0/1`) |
-| `show ip arp` ↔ `show mac address-table` | `ROUTER-CORE`, `SW-SERVER`, `SW-USER` | `SW-SERVER`: `DNS-SRV` `.20.10` (`0010.110d.6d23`, `Fa0/1`), `WEB-SRV` `.20.11` (`0050.0f7a.a0b3`, `Fa0/2`), `ROUTER-CORE Gig0/1` `.20.1` (`00d0.baa7.c702`, `Gig0/1`). `SW-USER`: `DHCP-SRV` (`00e0.a3a6.895b`, `Fa0/1`), `PC-ADMIN` (`0060.3ecd.bda4`, `Fa0/2`), `ROUTER-CORE Gig0/0` (`00d0.baa7.c701`, `Gig0/1`). Entri `PC-USER` (`Fa0/3`) tidak tampak saat pengambilan tabel (tidak ada trafik aktif / melewati *aging time* 300 detik) |
+| `show ip arp` ↔ `show mac address-table` | `ROUTER-CORE`, `SW-SERVER`, `SW-USER` | `SW-SERVER` (VLAN 1): `DNS-SRV` `.20.10` (`0010.110d.6d23`, `Fa0/1`), `WEB-SRV` `.20.11` (`0050.0f7a.a0b3`, `Fa0/2`), `ROUTER-CORE Gig0/1` `.20.1` (`00d0.baa7.c702`, `Gig0/1`). `SW-USER` (VLAN 1): `DHCP-SRV` (`00e0.a3a6.895b`, `Fa0/1`), `PC-ADMIN` (`0060.3ecd.bda4`, `Fa0/2`), `ROUTER-CORE Gig0/0` (`00d0.baa7.c701`, `Gig0/1`). `PC-USER` (`Fa0/3`) `connected` di `show interface status`, tetapi entri MAC-nya tidak tampak saat pengambilan tabel (tidak ada trafik baru / melewati *aging time* 300 detik) |
 | Browser `http://portal.dc.local` | `PC-USER` | Menampilkan `LAB-DC-WEB-01 OK` |
 
 ![Web Portal Lab 01](./images/web-portal.png)
 
 ## Catatan Kendala & Pelajaran
 
-- **Typo CLI:** `privilage` (seharusnya `privilege`) saat mengetik `username admin` di `(config)#` dan `exot` (seharusnya `exit`) di `(config-line)#` menghasilkan `% Invalid input detected at '^' marker.` lalu diperbaiki.
-- **Salah mode CLI:** `show mac address-table` dan `show interface status` sempat diketik di `SW-SERVER(config)#`, memicu `% Invalid input detected at '^' marker.` — perintah `show` dijalankan di mode `#` (atau diawali `do` dari mode config).
-- **Timeout paket pertama `ping`:** `Request timed out.` pada paket ke-1 `ping 192.168.20.11` disebabkan proses resolusi ARP awal sebelum entri MAC tersimpan di cache.
+* **Salah mode konfigurasi `ROUTER-CORE`:** `description LINK-TO-SW-USER` sempat diketik di `ROUTER-CORE(config)#` (memicu `% Invalid input detected at '^' marker.`) sebelum masuk ke `(config-if)#`.
+* **Salah mode `show` di switch:** `show mac address-table` dan `show interface status` sempat diketik di `SW-SERVER(config)#` (memicu `% Invalid input`). Perintah `show` dijalankan di mode `#` (atau diawali `do` dari mode config).
+* **Typo CLI:** `privilage` (seharusnya `privilege`), `exot` (seharusnya `exit`), dan `ex` sebelum `exit` saat keluar sesi SSH.
+* **Timeout paket pertama `ping`:** `Request timed out.` pada paket ke-1 `ping 192.168.20.11` dan `ping 192.168.20.10` di `PC-ADMIN` konsisten dengan jeda resolusi ARP awal sebelum entri MAC tersimpan di cache.
 
 [← Kembali ke Track 01](../README.md)

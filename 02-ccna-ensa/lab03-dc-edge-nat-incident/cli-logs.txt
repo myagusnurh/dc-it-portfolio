@@ -1,0 +1,148 @@
+# Lab 03 — DC Edge Static NAT, PAT & Break-Fix Incident (Sanitized CLI Log)
+# Simulator: Cisco Packet Tracer Version 9.0.1.0858
+# Catatan: Tidak ada password lab pada skenario ini. Seluruh IP publik memakai rentang dokumentasi RFC 5737 (203.0.113.0/24 dan 198.51.100.0/24).
+
+=== [1] BASELINE CONFIGURATION (INITIAL SETUP) ===
+Router>en
+Router#configure terminal
+Router(config)#hostname DC-EDGE
+DC-EDGE(config)#no ip domain-lookup
+DC-EDGE(config)#interface GigabitEthernet0/0
+DC-EDGE(config-if)# description TO-SW-DC-INSIDE
+DC-EDGE(config-if)# ip address 10.30.10.1 255.255.255.0
+DC-EDGE(config-if)# ip nat inside
+DC-EDGE(config-if)# no shutdown
+DC-EDGE(config-if)#interface GigabitEthernet0/1
+DC-EDGE(config-if)# description TO-R-ISP-OUTSIDE
+DC-EDGE(config-if)# ip address 203.0.113.2 255.255.255.252
+DC-EDGE(config-if)# ip nat outside
+DC-EDGE(config-if)# no shutdown
+DC-EDGE(config-if)#ip route 0.0.0.0 0.0.0.0 203.0.113.1
+DC-EDGE(config)#access-list 1 permit 10.30.10.0 0.0.0.255
+DC-EDGE(config)#ip nat inside source static 10.30.10.10 203.0.113.10
+DC-EDGE(config)#ip nat inside source list 1 interface GigabitEthernet0/1 overload
+DC-EDGE(config)#end
+DC-EDGE#write memory
+Building configuration...
+[OK]
+
+Router>en
+Router#configure terminal
+Router(config)#hostname R-ISP
+R-ISP(config)#no ip domain-lookup
+R-ISP(config)#interface GigabitEthernet0/0
+R-ISP(config-if)# description TO-DC-EDGE
+R-ISP(config-if)# ip address 203.0.113.1 255.255.255.252
+R-ISP(config-if)# no shutdown
+R-ISP(config-if)#interface GigabitEthernet0/1
+R-ISP(config-if)# description TO-PC-EXT
+R-ISP(config-if)# ip address 198.51.100.1 255.255.255.0
+R-ISP(config-if)# no shutdown
+R-ISP(config-if)#ip route 203.0.113.10 255.255.255.255 203.0.113.2
+R-ISP(config)#end
+R-ISP#write memory
+Building configuration...
+[OK]
+
+=== [2] BASELINE VERIFICATION ===
+C:\>ping 198.51.100.10
+Pinging 198.51.100.10 with 32 bytes of data:
+Request timed out.
+Request timed out.
+Reply from 198.51.100.10: bytes=32 time<1ms TTL=126
+Reply from 198.51.100.10: bytes=32 time<1ms TTL=126
+Ping statistics for 198.51.100.10:
+    Packets: Sent = 4, Received = 2, Lost = 2 (50% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
+
+DC-EDGE#show ip nat translations
+Pro  Inside global     Inside local       Outside local      Outside global
+---  203.0.113.10      10.30.10.10        ---                ---
+tcp 203.0.113.10:80    10.30.10.10:80     198.51.100.10:1025 198.51.100.10:1025
+tcp 203.0.113.10:80    10.30.10.10:80     198.51.100.10:1026 198.51.100.10:1026
+
+DC-EDGE#show ip nat statistics
+Total translations: 3 (1 static, 2 dynamic, 2 extended)
+Outside Interfaces: GigabitEthernet0/1
+Inside Interfaces: GigabitEthernet0/0
+Hits: 17  Misses: 6
+Expired translations: 4
+Dynamic mappings:
+
+=== [3] BREAK-FIX INCIDENT (SIMULATED MISCONFIGURATION) ===
+DC-EDGE>en
+DC-EDGE#configure terminal
+DC-EDGE(config)#interface GigabitEthernet0/0
+DC-EDGE(config-if)#no ip nat inside
+DC-EDGE(config-if)#end
+DC-EDGE#clear ip nat translation *
+
+C:\>ping 198.51.100.10
+Pinging 198.51.100.10 with 32 bytes of data:
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+Ping statistics for 198.51.100.10:
+    Packets: Sent = 4, Received = 0, Lost = 4 (100% loss),
+
+# Catatan PC-EXT Browser (http://203.0.113.10): Request Timeout
+
+DC-EDGE#show ip nat statistics
+Total translations: 2 (1 static, 1 dynamic, 1 extended)
+Outside Interfaces: GigabitEthernet0/1
+Inside Interfaces: 
+Hits: 11  Misses: 1
+Expired translations: 0
+Dynamic mappings:
+
+DC-EDGE#show ip nat translations
+Pro  Inside global     Inside local       Outside local      Outside global
+---  203.0.113.10      10.30.10.10        ---                ---
+
+=== [4] RECOVERY & FINAL VERIFICATION ===
+DC-EDGE#configure terminal
+DC-EDGE(config)#interface GigabitEthernet0/0
+DC-EDGE(config-if)#ip nat inside
+DC-EDGE(config-if)#end
+DC-EDGE#write memory
+Building configuration...
+[OK]
+
+C:\>ping 198.51.100.10
+Pinging 198.51.100.10 with 32 bytes of data:
+Reply from 198.51.100.10: bytes=32 time<1ms TTL=126
+Reply from 198.51.100.10: bytes=32 time=1ms TTL=126
+Reply from 198.51.100.10: bytes=32 time<1ms TTL=126
+Reply from 198.51.100.10: bytes=32 time<1ms TTL=126
+Ping statistics for 198.51.100.10:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 1ms, Average = 0ms
+
+# Catatan PC-EXT Browser (http://203.0.113.10): Lab03 DC Edge NAT Web OK! / Status OK!
+
+DC-EDGE#show ip nat translations
+Pro  Inside global     Inside local       Outside local      Outside global
+icmp 203.0.113.2:5     10.30.10.20:5      198.51.100.10:5    198.51.100.10:5
+icmp 203.0.113.2:6     10.30.10.20:6      198.51.100.10:6    198.51.100.10:6
+icmp 203.0.113.2:7     10.30.10.20:7      198.51.100.10:7    198.51.100.10:7
+icmp 203.0.113.2:8     10.30.10.20:8      198.51.100.10:8    198.51.100.10:8
+---  203.0.113.10      10.30.10.10        ---                ---
+tcp 203.0.113.10:80    10.30.10.10:80     198.51.100.10:1026 198.51.100.10:1026
+
+DC-EDGE#show ip nat statistics
+Total translations: 2 (1 static, 1 dynamic, 1 extended)
+Outside Interfaces: GigabitEthernet0/1
+Inside Interfaces: GigabitEthernet0/0
+Hits: 22  Misses: 6
+Expired translations: 5
+Dynamic mappings:
+
+=== [5] TEST LIMITATIONS ===
+- Baseline ping kehilangan 2 paket awal (50% loss) akibat resolusi Address Resolution Protocol (ARP); ping pemulihan 4/4 (0% loss).
+- Layanan web diuji memakai Hypertext Transfer Protocol (HTTP port 80, tanpa enkripsi); HTTPS tidak diuji.
+- Anomali penghitung Cisco Packet Tracer 9.0.1: show ip nat statistics melaporkan Total translations: 2 meskipun show ip nat translations menampilkan 1 baris (insiden) dan 6 baris (pemulihan, Expired translations: 5).
+- Simulasi ISP hanya 1 router (R-ISP) dengan static route tanpa Border Gateway Protocol (BGP), firewall, atau NAT64.
+- Output show running-config akhir pasca-pemulihan tidak disetor; verifikasi pemulihan bertumpu pada show ip nat statistics, show ip nat translations, ping, akses HTTP, dan write memory [OK].

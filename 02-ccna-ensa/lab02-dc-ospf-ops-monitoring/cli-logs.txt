@@ -1,0 +1,231 @@
+=== LAB 02: DC OSPF, FAILOVER & OPS MONITORING ===
+Platform: Cisco Packet Tracer 9.0.1.0858 (2911 / 2960-24TT / Server-PT / PC-PT)
+Catatan: Tidak ada konfigurasi password/secret pada lab ini.
+
+--- [1] KONFIGURASI SW-OPR (Switch Layer 2) ---
+Switch>enable
+Switch#configure terminal
+Switch(config)#hostname SW-OPR
+SW-OPR(config)#no ip domain-lookup
+SW-OPR(config)#lldp run
+SW-OPR(config)#interface FastEthernet0/1
+SW-OPR(config-if)# description Koneksi ke R1-DC Gig0/1
+SW-OPR(config-if)#interface FastEthernet0/2
+SW-OPR(config-if)# description Koneksi ke R2-DC Gig0/1
+SW-OPR(config-if)#interface FastEthernet0/10
+SW-OPR(config-if)# description Koneksi ke SRV OPR Fa0
+SW-OPR(config-if)#end
+SW-OPR#write memory
+%SYS-5-CONFIG_I: Configured from console by console
+Building configuration...
+[OK]
+
+--- [2] KONFIGURASI R1-DC (OSPFv2 DR, Priority 100) ---
+Router>enable
+Router#configure terminal
+Router(config)#hostname R1-DC
+R1-DC(config)#no ip domain-lookup
+R1-DC(config)#service timestamps log datetime msec
+R1-DC(config)#lldp run
+R1-DC(config)#interface GigabitEthernet0/0
+R1-DC(config-if)# description Jalur utama ke DC-EDGE Gig0/0
+R1-DC(config-if)# ip address 10.255.1.2 255.255.255.252
+R1-DC(config-if)# ip ospf network point-to-point
+R1-DC(config-if)# no shutdown
+R1-DC(config-if)#interface GigabitEthernet0/1
+R1-DC(config-if)# description Segmen switch ke SW-OPR Fa0/1
+R1-DC(config-if)# ip address 10.20.10.1 255.255.255.0
+R1-DC(config-if)# ip ospf priority 100
+R1-DC(config-if)# no shutdown
+R1-DC(config-if)#router ospf 1
+R1-DC(config-router)# router-id 2.2.2.2
+R1-DC(config-router)# auto-cost reference-bandwidth 1000
+R1-DC(config-router)# network 10.255.1.0 0.0.0.3 area 0
+R1-DC(config-router)# network 10.20.10.0 0.0.0.255 area 0
+R1-DC(config-router)#exit
+R1-DC(config)#ntp server 10.20.10.10
+R1-DC(config)#logging 10.20.10.10
+R1-DC(config)#end
+R1-DC#write memory
+Building configuration...
+[OK]
+
+--- [3] KONFIGURASI R2-DC (OSPFv2 BDR, Priority 50, Cost Jalur Cadangan 10) ---
+Router>enable
+Router#configure terminal
+Router(config)#hostname R2-DC
+R2-DC(config)#no ip domain-lookup
+R2-DC(config)#service timestamps log datetime msec
+R2-DC(config)#lldp run
+R2-DC(config)#interface GigabitEthernet0/0
+R2-DC(config-if)# description Jalur cadangan ke DC-EDGE Gig0/1
+R2-DC(config-if)# ip address 10.255.2.2 255.255.255.252
+R2-DC(config-if)# ip ospf network point-to-point
+R2-DC(config-if)# ip ospf cost 10
+R2-DC(config-if)# no shutdown
+R2-DC(config-if)#interface GigabitEthernet0/1
+R2-DC(config-if)# description Segmen switch ke SW-OPR Fa0/2
+R2-DC(config-if)# ip address 10.20.10.2 255.255.255.0
+R2-DC(config-if)# ip ospf priority 50
+R2-DC(config-if)# no shutdown
+R2-DC(config-if)#router ospf 1
+R2-DC(config-router)# router-id 3.3.3.3
+R2-DC(config-router)# auto-cost reference-bandwidth 1000
+R2-DC(config-router)# network 10.255.2.0 0.0.0.3 area 0
+R2-DC(config-router)# network 10.20.10.0 0.0.0.255 area 0
+R2-DC(config-router)#exit
+R2-DC(config)#ntp server 10.20.10.10
+R2-DC(config)#logging 10.20.10.10
+R2-DC(config)#end
+R2-DC#write memory
+Building configuration...
+[OK]
+
+--- [4] KONFIGURASI DC-EDGE (OSPFv2 + Default Route Null0 + NTP + Syslog) ---
+Router>enable
+Router#configure terminal
+Router(config)#hostname DC-EDGE
+DC-EDGE(config)#no ip domain-lookup
+DC-EDGE(config)#service timestamps log datetime msec
+DC-EDGE(config)#lldp run
+DC-EDGE(config)#interface GigabitEthernet0/0
+DC-EDGE(config-if)# description Jalur utama ke R1-DC Gig0/0
+DC-EDGE(config-if)# ip address 10.255.1.1 255.255.255.252
+DC-EDGE(config-if)# ip ospf network point-to-point
+DC-EDGE(config-if)# no shutdown
+DC-EDGE(config-if)#interface GigabitEthernet0/1
+DC-EDGE(config-if)# description Jalur cadangan ke R2-DC Gig0/0
+DC-EDGE(config-if)# ip address 10.255.2.1 255.255.255.252
+DC-EDGE(config-if)# ip ospf network point-to-point
+DC-EDGE(config-if)# ip ospf cost 10
+DC-EDGE(config-if)# no shutdown
+DC-EDGE(config-if)#interface GigabitEthernet0/2
+DC-EDGE(config-if)# description Koneksi ke PC-OPR Fa0
+DC-EDGE(config-if)# ip address 10.20.20.1 255.255.255.0
+DC-EDGE(config-if)# no shutdown
+DC-EDGE(config-if)#router ospf 1
+DC-EDGE(config-router)# router-id 1.1.1.1
+DC-EDGE(config-router)# auto-cost reference-bandwidth 1000
+DC-EDGE(config-router)# passive-interface GigabitEthernet0/2
+DC-EDGE(config-router)# network 10.255.1.0 0.0.0.3 area 0
+DC-EDGE(config-router)# network 10.255.2.0 0.0.0.3 area 0
+DC-EDGE(config-router)# network 10.20.20.0 0.0.0.255 area 0
+DC-EDGE(config-router)#exit
+DC-EDGE(config)#ip route 0.0.0.0 0.0.0.0 Null0
+%Default route without gateway, if not a point-to-point interface, may impact performance
+DC-EDGE(config)#router ospf 1
+DC-EDGE(config-router)#default-information originate
+DC-EDGE(config-router)#exit
+DC-EDGE(config)#ntp server 10.20.10.10
+DC-EDGE(config)#logging 10.20.10.10
+DC-EDGE(config)#end
+DC-EDGE#write memory
+*Dec 24, 02:59:54.5959: SYS-5-CONFIG_I: Configured from console by console
+Building configuration...
+[OK]
+
+--- [5] VERIFIKASI OSPF NEIGHBOR ---
+R1-DC#show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+3.3.3.3          50   FULL/BDR        00:00:30    10.20.10.2      GigabitEthernet0/1
+1.1.1.1           0   FULL/  -        00:00:36    10.255.1.1      GigabitEthernet0/0
+
+R2-DC#show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2         100   FULL/DR         00:00:32    10.20.10.1      GigabitEthernet0/1
+1.1.1.1           0   FULL/  -        00:00:32    10.255.2.1      GigabitEthernet0/0
+
+DC-EDGE#show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           0   FULL/  -        00:00:30    10.255.1.2      GigabitEthernet0/0
+3.3.3.3           0   FULL/  -        00:00:30    10.255.2.2      GigabitEthernet0/1
+
+--- [6] VERIFIKASI CDP & LLDP (DC-EDGE) ---
+DC-EDGE#show cdp neighbors
+Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
+                  S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone
+Device ID    Local Intrfce   Holdtme    Capability   Platform    Port ID
+R1-DC        Gig 0/0          130            R       C2900       Gig 0/0
+R2-DC        Gig 0/1          130            R       C2900       Gig 0/0
+
+DC-EDGE#show lldp neighbors
+Capability codes:
+    (R) Router, (B) Bridge, (T) Telephone, (C) DOCSIS Cable Device
+    (W) WLAN Access Point, (P) Repeater, (S) Station, (O) Other
+Device ID           Local Intf     Hold-time  Capability      Port ID
+R2-DC               Gig0/1         120        R               Gig0/0
+R1-DC               Gig0/0         120        R               Gig0/0
+Total entries displayed: 2
+
+--- [7] SIMULASI FAILOVER, PEMULIHAN & TRACERT (PC-OPR) ---
+# Kondisi awal (jalur utama R1-DC)
+C:\>tracert 10.20.10.10
+  1   0 ms      0 ms      0 ms      10.20.20.1
+  2   0 ms      0 ms      0 ms      10.255.1.2
+  3   0 ms      0 ms      0 ms      10.20.10.10
+Trace complete.
+
+# Shutdown jalur utama pada DC-EDGE
+DC-EDGE(config)#interface GigabitEthernet0/0
+DC-EDGE(config-if)#shutdown
+*Dec 24, 02:50:23.5050: %LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to administratively down
+*Dec 24, 02:50:23.5050: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed state to down
+*Dec 24, 02:50:23.5050: 02:50:23: %OSPF-5-ADJCHG: Process 1, Nbr 2.2.2.2 on GigabitEthernet0/0 from FULL to DOWN, Neighbor Down: Interface down or detached
+
+# Tracert failover (berpindah ke jalur cadangan R2-DC)
+C:\>tracert 10.20.10.10
+  1   0 ms      0 ms      0 ms      10.20.20.1
+  2   *         0 ms      0 ms      10.255.2.2
+  3   0 ms      0 ms      0 ms      10.20.10.10
+Trace complete.
+
+# Pemulihan jalur utama pada DC-EDGE
+DC-EDGE(config)#interface GigabitEthernet0/0
+DC-EDGE(config-if)#no shutdown
+*Dec 24, 02:51:16.5151: %LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to up
+*Dec 24, 02:51:16.5151: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed state to up
+*Dec 24, 02:51:26.5151: 02:51:26: %OSPF-5-ADJCHG: Process 1, Nbr 2.2.2.2 on GigabitEthernet0/0 from LOADING to FULL, Loading Done
+
+# Tracert pasca-pemulihan (kembali ke jalur utama R1-DC)
+C:\>tracert 10.20.10.10
+Tracing route to 10.20.10.10 over a maximum of 30 hops:
+  1   0 ms      0 ms      0 ms      10.20.20.1
+  2   0 ms      0 ms      0 ms      10.255.1.2
+  3   0 ms      0 ms      0 ms      10.20.10.10
+Trace complete.
+
+--- [8] VERIFIKASI TABEL RUTE OSPF AKHIR (TERMASUK O*E2) ---
+DC-EDGE#show ip route ospf
+     10.0.0.0/8 is variably subnetted, 7 subnets, 3 masks
+O       10.20.10.0 [110/11] via 10.255.1.2, 00:09:28, GigabitEthernet0/0
+
+R1-DC#show ip route ospf
+     10.0.0.0/8 is variably subnetted, 6 subnets, 3 masks
+O       10.20.20.0 [110/11] via 10.255.1.1, 00:10:20, GigabitEthernet0/0
+O       10.255.2.0 [110/11] via 10.255.1.1, 00:10:20, GigabitEthernet0/0
+O*E2 0.0.0.0/0 [110/1] via 10.255.1.1, 00:01:51, GigabitEthernet0/0
+
+--- [9] VERIFIKASI NTP (SEBELUM & SESUDAH) ---
+# Sebelum sinkronisasi
+DC-EDGE#show ntp status
+Clock is unsynchronized, stratum 16, no reference clock
+
+# Sesudah sinkronisasi
+DC-EDGE#show ntp status
+Clock is synchronized, stratum 2, reference is 10.20.10.10
+nominal freq is 250.0000 Hz, actual freq is 249.9990 Hz, precision is 2**24
+reference time is EEA8E4D6.000001E3 (3:0:38.483 UTC Thu Dec 24 2026)
+clock offset is 0.00 msec, root delay is 0.00  msec
+root dispersion is 10.03 msec, peer dispersion is 0.00 msec.
+loopfilter state is 'CTRL' (Normal Controlled Loop), drift is - 0.000001193 s/s system poll interval is 4, last update was 10 sec ago.
+
+DC-EDGE#show clock
+3:0:54.461 UTC Thu Dec 24 2026
+
+--- [10] VERIFIKASI BACKUP TFTP (DC-EDGE -> SRV OPR) ---
+DC-EDGE#copy running-config tftp:
+Address or name of remote host []? 10.20.10.10
+Destination filename [DC-EDGE-confg]?
+Writing running-config...!!
+[OK - 1285 bytes]
+1285 bytes copied in 0 secs
